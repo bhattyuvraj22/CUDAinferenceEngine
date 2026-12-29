@@ -1,0 +1,11 @@
+# build output
+/build/
+
+# model and tokenizer files are too large for Git
+/models/*.bin
+
+# macOS
+.DS_Store
+
+# pseudocode files
+/pseudocode/
