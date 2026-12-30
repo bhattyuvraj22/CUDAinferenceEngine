@@ -1,5 +1,6 @@
 #include "cpu/forward.h"
 #include "model/model.h"
+#include "tokenizer/tokenizer.h"
 
 #include <iostream>
 #include <cstdio>
@@ -13,6 +14,11 @@ int main(int argc, char** argv) {
 
     Model model{};
     if (!load_model(argv[1], model)) {
+        return 1;
+    }
+
+    Tokenizer tokenizer;
+    if (!load_tokenizer("models/tokenizer.bin", model.config.vocab_size, tokenizer)) {
         return 1;
     }
 
@@ -32,7 +38,9 @@ int main(int argc, char** argv) {
         for(int i=0;i<model.config.vocab_size;i++){
             if(logits[max_i] < logits[i]) { max_i = i ;}
         }
-        std::cout << max_i << " " << std::flush;
+        if(max_i == 1 || max_i == 2){ break ;}
+        std::cout << decode(tokenizer, token, max_i) << std::flush;  
+        // std::cout << max_i << " " << std::flush;
         token = max_i;
     }
     std::cout << "\n";
