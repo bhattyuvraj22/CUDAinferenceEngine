@@ -15,3 +15,6 @@ bool load_tokenizer(const char* path, int vocab_size, Tokenizer& tokenizer);
 
 // Returns the text for token. prev_token is the token that came before it.
 std::string decode(const Tokenizer& tokenizer, int prev_token, int token);
+
+// Returns the token numbers for text, starting with 1 (start of text).
+std::vector<int> encode(const Tokenizer& tokenizer, const std::string& text);

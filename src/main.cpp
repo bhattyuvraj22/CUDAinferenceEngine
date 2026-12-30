@@ -4,11 +4,12 @@
 
 #include <iostream>
 #include <cstdio>
+#include <string>
 #include <vector>
 
 int main(int argc, char** argv) {
-    if (argc != 2) {
-        std::fprintf(stderr, "usage: %s <model.bin>\n", argv[0]);
+    if (argc != 2 && argc != 3) {
+        std::fprintf(stderr, "usage: %s <model.bin> [prompt]\n", argv[0]);
         return 1;
     }
 
@@ -30,7 +31,10 @@ int main(int argc, char** argv) {
     std::vector<float> value_cache(cache_size);
     std::vector<float> logits(model.config.vocab_size);
 
-    int token = 1; // start of text
+    std::string prompt = argc == 3 ? argv[2] : "";
+    std::vector<int> tokens = encode(tokenizer, prompt);
+
+    int token = tokens[0]; // start of text
     for(int pos=0;pos<100;pos++){
         forward(logits.data(), model, token, pos, key_cache.data(), value_cache.data());
     
@@ -38,9 +42,10 @@ int main(int argc, char** argv) {
         for(int i=0;i<model.config.vocab_size;i++){
             if(logits[max_i] < logits[i]) { max_i = i ;}
         }
+        // while the prompt lasts, take its next token, not the model's choice
+        if(pos + 1 < (int)tokens.size()){ max_i = tokens[pos + 1];}
         if(max_i == 1 || max_i == 2){ break ;}
         std::cout << decode(tokenizer, token, max_i) << std::flush;  
-        // std::cout << max_i << " " << std::flush;
         token = max_i;
     }
     std::cout << "\n";
